@@ -153,7 +153,9 @@ function bindHorizontal(button, direction){
 
         if(controlMode === "yaw"){
             yawModeActive = true;
-            sendWheelYaw(direction);
+            const yawCommand = () => sendWheelYaw(direction);
+            yawCommand();
+            repeatTimer = setInterval(yawCommand, HOLD_REPEAT_MS);
         } else {
             const nudge = () => sendArmNudge("x", direction);
             nudge();

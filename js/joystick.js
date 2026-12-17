@@ -8,6 +8,7 @@ import {sendJoystick} from "./commands.js";
 const DEAD_ZONE = 5;
 const SPRING_DURATION_MS = 180;
 const EDGE_GAP = 4;
+const WHEEL_KEEPALIVE_INTERVAL_MS = 100;
 
 function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
     const root = document.getElementById(rootId);
@@ -36,6 +37,7 @@ function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
     let outputX = 0;
     let outputY = 0;
     let springTimer = null;
+    let wheelKeepaliveTimer = null;
 
     function updateGeometry(){
         const baseRect = base.getBoundingClientRect();
@@ -47,6 +49,23 @@ function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
         const baseRadius = Math.min(baseRect.width, baseRect.height) / 2;
         const stickRadius = Math.max(stickRect.width, stickRect.height) / 2;
         maxDistance = Math.max(1, (baseRadius - stickRadius - EDGE_GAP) * 1.3);
+    }
+
+    function startWheelKeepalive(){
+        if(side !== "r" || wheelKeepaliveTimer !== null)
+            return;
+
+        wheelKeepaliveTimer = setInterval(()=>{
+            if(activePointerId !== null)
+                sendJoystick(side, outputX, outputY);
+        }, WHEEL_KEEPALIVE_INTERVAL_MS);
+    }
+
+    function stopWheelKeepalive(){
+        if(wheelKeepaliveTimer !== null){
+            clearInterval(wheelKeepaliveTimer);
+            wheelKeepaliveTimer = null;
+        }
     }
 
     function updateTelemetry(){
@@ -115,6 +134,7 @@ function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
 
         stick.style.transition = "none";
         moveStick(event);
+        startWheelKeepalive();
     }
 
     function drag(event){
@@ -128,6 +148,7 @@ function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
         if(event && event.pointerId !== undefined && event.pointerId !== activePointerId) return;
 
         activePointerId = null;
+        stopWheelKeepalive();
         currentX = 0;
         currentY = 0;
         outputX = 0;
