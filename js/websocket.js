@@ -6,7 +6,7 @@ let droneSocket = null;
 let socketConnected = false;
 
 let reconnectTimer = null;
-
+ 
 let lastIP = "";
 let lastPort = "";
 

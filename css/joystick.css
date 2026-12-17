@@ -45,8 +45,8 @@
 
 /* Keep the original 77% geometry so joystick travel limits do not change. */
 .joystick-base{
-    width:77%;
-    height:77%;
+    width:87%;
+    height:87%;
     position:relative;
     display:flex;
     justify-content:center;
