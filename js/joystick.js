@@ -46,7 +46,7 @@ function createJoystickController({rootId, side, telemetryXId, telemetryYId}){
 
         const baseRadius = Math.min(baseRect.width, baseRect.height) / 2;
         const stickRadius = Math.max(stickRect.width, stickRect.height) / 2;
-        maxDistance = Math.max(1, baseRadius - stickRadius - EDGE_GAP);
+        maxDistance = Math.max(1, (baseRadius - stickRadius - EDGE_GAP) * 1.3);
     }
 
     function updateTelemetry(){
